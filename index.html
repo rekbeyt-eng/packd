@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Packd — Holiday Planning, Sorted</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #1D9E75;
+      --green-light: #E1F5EE;
+      --green-dark: #0F6E56;
+      --text: #1a1a1a;
+      --text-muted: #6b7280;
+      --border: rgba(0,0,0,0.08);
+      --bg: #ffffff;
+      --bg-soft: #f9f9f7;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: var(--green); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 6rem 2rem 4rem;
+      text-align: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.3px;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(38px, 6vw, 58px);
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 em {
+      color: var(--green);
+      font-style: italic;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 13px 30px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 30px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-secondary:hover { border-color: #aaa; transform: translateY(-1px); }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 600px;
+      margin: 3.5rem auto;
+      padding: 0 2rem;
+    }
+
+    .stat {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 30px;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* DIVIDER */
+    hr { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    /* SECTIONS */
+    .section {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 30px;
+      color: var(--text);
+      margin-bottom: 2rem;
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+
+    /* STEPS */
+    .steps { display: flex; flex-direction: column; gap: 14px; }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 1.25rem 1.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .step:hover { border-color: var(--green); transform: translateX(4px); }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* PRICING */
+    .pricing-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pricing-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--green);
+    }
+
+    .pricing-eyebrow {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .price-main {
+      font-family: 'DM Serif Display', serif;
+      font-size: 42px;
+      color: var(--text);
+      margin: 0.75rem 0 0.5rem;
+      letter-spacing: -1px;
+    }
+
+    .price-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .price-features {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 2rem;
+    }
+
+    .price-features li {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-features li:last-child { border-bottom: none; }
+
+    .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--green-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 10px;
+      color: var(--green-dark);
+    }
+
+    /* SAVINGS CALCULATOR */
+    .calc-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .calc-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--green);
+    }
+
+    .calc-input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .calc-input-group label {
+      display: block;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .calc-input-wrap {
+      position: relative;
+    }
+
+    .calc-input-wrap span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text-muted);
+    }
+
+    .calc-input {
+      width: 100%;
+      padding: 14px 14px 14px 34px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--bg-soft);
+    }
+
+    .calc-input:focus {
+      border-color: var(--green);
+    }
+
+    .calc-slider {
+      width: 100%;
+      margin-top: 0.25rem;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .calc-results {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .calc-row span:last-child {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .calc-row.highlight {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    .calc-row.highlight span:last-child {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--green-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .calc-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 1rem;
+      line-height: 1.5;
+    }
+
+    /* TESTIMONIALS */
+    .testimonials { display: flex; flex-direction: column; gap: 14px; }
+
+    .testimonial {
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .testimonial p {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    .testimonial p::before { content: '"'; color: var(--green); font-size: 20px; font-family: 'DM Serif Display', serif; }
+    .testimonial p::after { content: '"'; color: var(--green); font-size: 20px; font-family: 'DM Serif Display', serif; }
+
+    .testimonial-author {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* CTA BAND */
+    .cta-band {
+      background: var(--green);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .cta-band h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      color: white;
+      margin-bottom: 1rem;
+      letter-spacing: -0.5px;
+    }
+
+    .cta-band p {
+      font-size: 16px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 2rem;
+    }
+
+    .btn-white {
+      background: white;
+      color: var(--green-dark);
+      border: none;
+      padding: 13px 30px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-white:hover { transform: translateY(-1px); }
+
+    /* PAYMENT MODAL */
+    .payment-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: fadeIn 0.25s ease;
+    }
+    .payment-overlay.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .payment-modal {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      max-width: 440px;
+      width: 100%;
+      position: relative;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .payment-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.25rem;
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+    .payment-close:hover { color: var(--text); }
+
+    .payment-modal h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .payment-modal > p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      line-height: 1.6;
+    }
+
+    .payment-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .payment-option:hover {
+      border-color: var(--green);
+      transform: translateY(-1px);
+      background: var(--green-light);
+    }
+
+    .payment-option-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .payment-option-icon.paypal {
+      background: #FFF7E6;
+      color: #003087;
+    }
+
+    .payment-option-icon.card {
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .payment-option-info {
+      flex: 1;
+    }
+
+    .payment-option-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .payment-option-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .payment-option-arrow {
+      font-size: 18px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+    .payment-option:hover .payment-option-arrow {
+      transform: translateX(3px);
+      color: var(--green);
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a { color: var(--green); text-decoration: none; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-tag, .hero h1, .hero p, .cta-row {
+      animation: fadeUp 0.6s ease forwards;
+      opacity: 0;
+    }
+    .hero-tag { animation-delay: 0.1s; }
+    .hero h1 { animation-delay: 0.2s; }
+    .hero p { animation-delay: 0.3s; }
+    .cta-row { animation-delay: 0.4s; }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.25rem; }
+      .nav-links { display: none; }
+      .stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .stat-num { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">pack<span>d</span></div>
+    <ul class="nav-links">
+      <li><a href="#how">how it works</a></li>
+      <li><a href="#pricing">pricing</a></li>
+      <li><a href="#savings">savings</a></li>
+      <li><a href="#reviews">reviews</a></li>
+    </ul>
+    <a href="mailto:hello@packd.co.uk" class="nav-cta">get started</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-tag">holiday planning, sorted</div>
+    <h1>your dream holiday<br/>at the <em>best price</em></h1>
+    <p>Skip the travel agent fees. We find you the cheapest flights, hotels and packages — you just book. Simple flat fee, no surprises.</p>
+    <div class="cta-row">
+      <a href="mailto:hello@packd.co.uk" class="btn-primary">start planning</a>
+      <a href="#how" class="btn-secondary">see how it works</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">£0</div>
+      <div class="stat-label">hidden fees</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2%</div>
+      <div class="stat-label">simple fee</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">48hr</div>
+      <div class="stat-label">turnaround</div>
+    </div>
+  </div>
+
+  <hr/>
+
+  <div class="section" id="how">
+    <div class="section-label">the process</div>
+    <div class="section-title">how it works</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">tell us your trip</div>
+          <div class="step-desc">Where, when, how many people and your budget. Pay a £15 deposit to get started and we'll get to work.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-title">we do the research</div>
+          <div class="step-desc">We search across every major platform to find the genuinely cheapest options — not just the obvious ones.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-title">you get all the links</div>
+          <div class="step-desc">We send you a full breakdown with direct booking links. You book yourself, keeping full control of your money.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <div class="step-title">pay the rest, enjoy</div>
+          <div class="step-desc">Once booked, pay the remaining 2% fee. That's it — holiday sorted, money saved.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr/>
+
+  <div class="section" id="pricing">
+    <div class="section-label">pricing</div>
+    <div class="section-title">simple, honest pricing</div>
+    <div class="pricing-card">
+      <p class="pricing-eyebrow">one plan for everyone</p>
+      <div class="price-main">£15 + 2%</div>
+      <div class="price-sub">£15 deposit upfront &middot; 2% of total trip cost on booking</div>
+      <ul class="price-features">
+        <li><span class="check">✓</span> full itinerary research</li>
+        <li><span class="check">✓</span> flights, hotels &amp; packages compared</li>
+        <li><span class="check">✓</span> direct booking links — you stay in control</li>
+        <li><span class="check">✓</span> 48 hour turnaround</li>
+        <li><span class="check">✓</span> cheaper than any high street travel agent</li>
+      </ul>
+      <a href="mailto:hello@packd.co.uk" class="btn-primary" style="width: 100%; display: block;">get started — from £15</a>
+    </div>
+  </div>
+
+  <hr/>
+
+  <div class="section" id="savings">
+    <div class="section-label">savings</div>
+    <div class="section-title">see how much you could save</div>
+    <div class="calc-card">
+      <div class="calc-input-group">
+        <label>what's your estimated holiday budget?</label>
+        <div class="calc-input-wrap">
+          <span>£</span>
+          <input type="text" class="calc-input" id="calcBudget" value="2,000" inputmode="numeric" />
+        </div>
+        <input type="range" class="calc-slider" id="calcSlider" min="500" max="10000" step="100" value="2000" />
+      </div>
+      <div class="calc-results">
+        <div class="calc-row">
+          <span>typical travel agent price</span>
+          <span id="calcAgent">£2,000</span>
+        </div>
+        <div class="calc-row">
+          <span>estimated savings with packd</span>
+          <span id="calcSavingsRaw">£200</span>
+        </div>
+        <div class="calc-row highlight">
+          <span>your estimated saving</span>
+          <span id="calcNet">£200</span>
+        </div>
+      </div>
+      <div class="calc-note">Savings of 10–15% based on budget. Higher budgets = bigger percentage saved.</div>
+    </div>
+  </div>
+
+  <hr/>
+
+  <div class="section" id="reviews">
+    <div class="section-label">reviews</div>
+    <div class="section-title">what people say</div>
+    <div class="testimonials">
+      <div class="testimonial">
+        <p>Saved us over £300 on our family holiday to Majorca. Would never go back to a travel agent.</p>
+        <div class="testimonial-author">Sarah — family of 4</div>
+      </div>
+      <div class="testimonial">
+        <p>Found us a hotel we'd never have found ourselves. Entire trip cost less than we budgeted.</p>
+        <div class="testimonial-author">James &amp; Lucy — city break to Lisbon</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-band">
+    <h2>ready to plan your holiday?</h2>
+    <p>Get in touch and we'll have your full itinerary ready within 48 hours.</p>
+    <a href="mailto:hello@packd.co.uk" class="btn-white">start planning today</a>
+  </div>
+
+  <footer>
+    <p>packd &middot; <a href="mailto:hello@packd.co.uk">hello@packd.co.uk</a> &middot; find us on <a href="#">instagram</a> &amp; <a href="#">tiktok</a></p>
+  </footer>
+
+  <!-- Payment Options Modal -->
+  <div class="payment-overlay" id="paymentOverlay">
+    <div class="payment-modal">
+      <button class="payment-close" id="paymentClose" aria-label="Close">&times;</button>
+      <h3>choose how to pay</h3>
+      <p>Select your preferred payment method to get started with your holiday planning.</p>
+      <div class="payment-options">
+        <a href="https://www.paypal.com/paypalme/packdtravel/15" target="_blank" rel="noopener noreferrer" class="payment-option">
+          <div class="payment-option-icon paypal">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 3.72a.773.773 0 0 1 .763-.648h6.175c2.05 0 3.479.456 4.249 1.356.36.421.593.882.694 1.37.105.506.107 1.113.004 1.856l-.008.046v.415l.324.184c.274.144.493.31.66.497.28.316.462.717.539 1.192.08.488.053 1.066-.078 1.717-.15.746-.394 1.395-.727 1.928a3.935 3.935 0 0 1-1.148 1.208 4.638 4.638 0 0 1-1.53.683c-.578.14-1.23.212-1.94.212h-.46a1.39 1.39 0 0 0-1.373 1.175l-.035.183-.59 3.735-.026.132a.103.103 0 0 1-.03.066.1.1 0 0 1-.066.025H7.076Z" fill="#003087"/><path d="M19.443 7.752c-.01.065-.022.131-.035.2-.898 4.61-3.97 6.2-7.893 6.2H9.52a.972.972 0 0 0-.96.822l-1.02 6.463-.288 1.832a.512.512 0 0 0 .505.592h3.55c.42 0 .777-.305.843-.719l.035-.18.668-4.23.043-.233a.856.856 0 0 1 .846-.722h.532c3.448 0 6.147-1.4 6.934-5.453.33-1.694.159-3.108-.712-4.103a3.416 3.416 0 0 0-.978-.77l.124.301Z" fill="#0070E0"/></svg>
+          </div>
+          <div class="payment-option-info">
+            <div class="payment-option-name">PayPal</div>
+            <div class="payment-option-desc">Pay securely with your PayPal account</div>
+          </div>
+          <span class="payment-option-arrow">&rarr;</span>
+        </a>
+        <a href="mailto:hello@packd.co.uk?subject=Holiday%20Planning%20—%20Card%20Payment&body=Hi%20Packd%2C%0A%0AI'd%20like%20to%20get%20started%20with%20holiday%20planning%20and%20pay%20by%20card.%0A%0AThanks!" class="payment-option">
+          <div class="payment-option-icon card">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <div class="payment-option-info">
+            <div class="payment-option-name">Card Payment</div>
+            <div class="payment-option-desc">Get in touch to pay by debit or credit card</div>
+          </div>
+          <span class="payment-option-arrow">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var overlay = document.getElementById('paymentOverlay');
+      var closeBtn = document.getElementById('paymentClose');
+
+      // Open modal when any CTA button is clicked
+      document.querySelectorAll('.nav-cta, .btn-primary, .btn-white').forEach(function(btn) {
+        // Skip buttons inside the payment modal itself
+        if (btn.closest('.payment-modal')) return;
+
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          overlay.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      // Close modal
+      closeBtn.addEventListener('click', function() {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+      });
+
+      // Close on overlay click (outside modal)
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      });
+
+      // Close on Escape key
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('active')) {
+          overlay.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      });
+      // Savings Calculator
+      var budgetInput = document.getElementById('calcBudget');
+      var slider = document.getElementById('calcSlider');
+      var elAgent = document.getElementById('calcAgent');
+      var elSavingsRaw = document.getElementById('calcSavingsRaw');
+      var elNet = document.getElementById('calcNet');
+
+      function fmt(n) {
+        return '£' + Math.round(n).toLocaleString('en-GB');
+      }
+
+      function getSavingsPercent(budget) {
+        // 10% at £500, scaling linearly to 15% at £10,000
+        var min = 500, max = 10000;
+        var pct = 10 + 5 * Math.min(Math.max((budget - min) / (max - min), 0), 1);
+        return pct;
+      }
+
+      function updateCalc(budget) {
+        var pct = getSavingsPercent(budget);
+        var savingsRaw = budget * (pct / 100);
+
+        elAgent.textContent = fmt(budget);
+        elSavingsRaw.textContent = fmt(savingsRaw);
+        elNet.textContent = fmt(savingsRaw);
+      }
+
+      function parseBudget(val) {
+        return parseInt(val.replace(/[^0-9]/g, ''), 10) || 500;
+      }
+
+      slider.addEventListener('input', function() {
+        var val = parseInt(slider.value, 10);
+        budgetInput.value = val.toLocaleString('en-GB');
+        updateCalc(val);
+      });
+
+      budgetInput.addEventListener('input', function() {
+        var val = parseBudget(budgetInput.value);
+        if (val > 10000) val = 10000;
+        if (val < 0) val = 0;
+        slider.value = Math.min(Math.max(val, 500), 10000);
+        updateCalc(val);
+      });
+
+      budgetInput.addEventListener('blur', function() {
+        var val = parseBudget(budgetInput.value);
+        if (val < 500) val = 500;
+        if (val > 10000) val = 10000;
+        budgetInput.value = val.toLocaleString('en-GB');
+        slider.value = val;
+        updateCalc(val);
+      });
+
+      // Initial calc
+      updateCalc(2000);
+    })();
+  </script>
+
+</body>
+</html>
